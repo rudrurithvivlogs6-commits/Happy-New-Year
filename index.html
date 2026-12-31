@@ -42,9 +42,26 @@ textarea{min-height:110px;resize:vertical}input:focus,textarea:focus{border-colo
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--gold);color:#142737;padding:12px 18px;border-radius:30px;font:13px Arial,sans-serif;opacity:0;transition:.25s;pointer-events:none;z-index:9;white-space:nowrap}
 .toast.show{opacity:1}
 @media(max-width:480px){.card{border-radius:21px}.actions .btn{width:100%}.editor{padding:18px}}
+.sky{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:6}
+.sky i{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px 2px #f3d28b88;opacity:0;animation:twinkle 6s ease-in-out infinite}
+@keyframes twinkle{50%{opacity:.8;transform:translateY(-18px)}}
+.opening .seal{position:relative;animation:glow 3s ease-in-out infinite}
+.seal:before{content:"";position:absolute;inset:-10px;border-radius:50%;border:1px solid transparent;border-top-color:var(--gold);border-bottom-color:var(--gold);animation:spin 7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes glow{50%{box-shadow:0 0 70px #f3d28b66}}
+.reveal{animation:reveal .9s ease both}
+@keyframes reveal{from{opacity:0;transform:translateY(24px) scale(.98)}}
+.message,.sender{overflow-wrap:anywhere}
+.linkbox{margin-top:16px}
+.toast{white-space:normal!important;width:max-content;max-width:90vw;text-align:center}
+body{padding-bottom:env(safe-area-inset-bottom)}
+input,textarea{font-size:16px!important}
+button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="sky" id="sky" aria-hidden="true"></div>
 <div class="opening" id="opening">
   <div>
     <div class="seal">✦</div>
@@ -54,7 +71,7 @@ textarea{min-height:110px;resize:vertical}input:focus,textarea:focus{border-colo
     <button class="btn" id="openBtn">Open your wish&nbsp; →</button>
   </div>
 </div>
-<main class="wrap">
+<main class="wrap" id="main" inert>
   <div class="top">✦ &nbsp; A NEW BEGINNING &nbsp; ✦</div>
   <section class="card">
     <div class="eyebrow">A wish for the year ahead</div>
@@ -66,12 +83,14 @@ textarea{min-height:110px;resize:vertical}input:focus,textarea:focus{border-colo
     <div class="actions">
       <button class="btn" id="shareBtn">Share your wish ↗</button>
       <button class="btn secondary" id="editBtn">Personalise ✎</button>
+      <button class="btn secondary" id="copyBtn">Copy link</button>
     </div>
+    <input class="linkbox hidden" id="linkBox" readonly aria-label="Your personalised link">
   </section>
   <section class="editor hidden" id="editor">
     <h2>Personalise your greeting</h2>
-    <label for="from">FROM</label><input id="from" placeholder="Enter your name">
-    <label for="customMessage">YOUR MESSAGE</label><textarea id="customMessage">As the first sunrise of 2027 paints the sky, may a beautiful new chapter unfold in your life. May your days be filled with unexpected happiness, your dreams find their wings, and every little moment become a precious memory. Here's to new beginnings, endless possibilities, and a year worth remembering. Wishing you a truly wonderful Happy New Year 2027!</textarea>
+    <label for="from">FROM</label><input id="from" maxlength="60" placeholder="Enter your name">
+    <label for="customMessage">YOUR MESSAGE</label><textarea id="customMessage" maxlength="600">As the first sunrise of 2027 paints the sky, may a beautiful new chapter unfold in your life. May your days be filled with unexpected happiness, your dreams find their wings, and every little moment become a precious memory. Here's to new beginnings, endless possibilities, and a year worth remembering. Wishing you a truly wonderful Happy New Year 2027!</textarea>
     <button class="btn" id="saveBtn">Save personalisation</button>
   </section>
   <div class="footer">MADE TO SEND A LITTLE HAPPINESS ✦ 2027</div>
@@ -107,11 +126,15 @@ function currentFormValues() {
 }
 function saveGreetingToPageUrl(data) {
   const url = makeGreetingUrl(data.from, data.msg);
-  window.history.replaceState({}, '', url);
+  try { window.history.replaceState(null, '', url); } catch (e) {}
+  $('linkBox').classList.add('hidden');
   displayGreeting(data.from, data.msg);
+  saved = data;
 }
 $('openBtn').addEventListener('click', () => {
   $('opening').classList.add('fade');
+  $('main').inert = false;
+  $('main').classList.add('reveal');
   window.setTimeout(() => $('opening').classList.add('hidden'), 550);
 });
 $('editBtn').addEventListener('click', () => {
@@ -124,27 +147,45 @@ $('saveBtn').addEventListener('click', () => {
   $('editor').classList.add('hidden');
   showToast('Saved! Now tap Share your wish.');
 });
-$('shareBtn').addEventListener('click', async () => {
-  const data = currentFormValues();
-  const shareUrl = makeGreetingUrl(data.from, data.msg);
-  saveGreetingToPageUrl(data);
+// Share and Copy always use the SAVED greeting (the one shown on the card)
+let saved;
+function savedUrl() { return makeGreetingUrl(saved.from, saved.msg); }
+async function copyLink() {
+  const url = savedUrl();
   try {
-    if (navigator.share) {
-      await navigator.share({title:'A New Year wish for you ✨', text:'A New Year wish for you ✨', url:shareUrl});
-    } else if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(shareUrl);
-      showToast('Personalised link copied. Paste it into WhatsApp!');
-    } else {
-      window.prompt('Copy this personalised webpage link:', shareUrl);
-    }
+    await navigator.clipboard.writeText(url);
+    showToast('Link copied. Paste it into WhatsApp.');
+  } catch (e) {
+    const box = $('linkBox');
+    box.value = url;
+    box.classList.remove('hidden');
+    box.focus();
+    box.select();
+    box.setSelectionRange(0, url.length);
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (err) {}
+    showToast(ok ? 'Link copied.' : 'Press and hold the link to copy it.');
+  }
+}
+$('copyBtn').addEventListener('click', copyLink);
+$('shareBtn').addEventListener('click', async () => {
+  if (!navigator.share) return copyLink();
+  try {
+    await navigator.share({title: 'A New Year wish for you ✨', url: savedUrl()});
   } catch (error) {
-    if (error.name !== 'AbortError') window.prompt('Copy this personalised webpage link:', shareUrl);
+    if (error.name !== 'AbortError') copyLink();
   }
 });
+for (let i = 0; i < 28; i++) {
+  const star = document.createElement('i');
+  star.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${-Math.random()*6}s`;
+  $('sky').appendChild(star);
+}
 const initial = readGreetingFromUrl();
 $('from').value = initial.from === 'From someone who cares' ? '' : initial.from;
 $('customMessage').value = initial.msg;
 displayGreeting(initial.from, initial.msg);
+saved = {from: $('from').value, msg: initial.msg};
 </script>
 </body>
 </html>
