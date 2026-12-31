@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071827">
+<title>A New Year Wish for You ✨</title>
+<style>
+:root{--night:#071827;--blue:#102c40;--gold:#f3d28b;--cream:#fff8e9;--muted:#c7d2d8}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--cream);font-family:Georgia,'Times New Roman',serif;background:radial-gradient(ellipse at 50% 0%,#23465a 0%,#102a3d 38%,#071827 78%);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.28;background-image:radial-gradient(1px 1px at 12% 18%,#fff 99%,transparent),radial-gradient(2px 2px at 78% 26%,#f3d28b 99%,transparent),radial-gradient(1px 1px at 43% 72%,#fff 99%,transparent),radial-gradient(1px 1px at 90% 82%,#fff 99%,transparent),radial-gradient(1px 1px at 24% 88%,#f3d28b 99%,transparent);background-size:260px 220px}
+.wrap{width:min(760px,92vw);margin:auto;padding:28px 0 44px;position:relative}
+.top{text-align:center;color:var(--gold);font:600 11px/1.5 Arial,sans-serif;letter-spacing:.32em;text-transform:uppercase}
+.card{margin:24px auto 0;padding:clamp(25px,6vw,58px) clamp(20px,6vw,58px);border:1px solid rgba(243,210,139,.42);border-radius:28px;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.018));box-shadow:0 28px 90px #0006;position:relative;text-align:center;overflow:hidden}
+.card:before,.card:after{content:"✦";position:absolute;color:var(--gold);opacity:.65;font-size:18px}.card:before{top:25px;left:25px}.card:after{bottom:25px;right:25px}
+.eyebrow{font:600 11px Arial,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin:7px 0 18px}
+h1{font-size:clamp(44px,10vw,82px);font-weight:400;line-height:.98;margin:0;color:var(--cream);letter-spacing:-.045em}
+h1 span{display:block;color:var(--gold);font-style:italic}
+.year{font:300 clamp(28px,6vw,44px) Arial,sans-serif;letter-spacing:.34em;color:#d9e4e7;margin:24px 0 22px}
+.rule{width:74px;height:1px;background:var(--gold);margin:24px auto}
+.message{font-size:clamp(17px,3.4vw,21px);line-height:1.65;color:#e5e8e4;max-width:510px;margin:0 auto}
+.from{margin-top:28px;color:var(--muted);font:12px Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+.sender{display:block;color:var(--gold);font:italic 25px Georgia,serif;letter-spacing:0;text-transform:none;margin-top:8px}
+.btn{border:1px solid var(--gold);border-radius:999px;padding:14px 24px;background:var(--gold);color:#142737;font:700 12px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:.2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px #f3d28b44}
+.btn.secondary{background:transparent;color:var(--gold)}
+.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:30px}
+.editor{margin:20px auto 0;padding:22px;border:1px solid #ffffff20;border-radius:20px;background:#06142199;text-align:left}
+.editor h2{font:600 12px Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:0 0 16px}
+label{display:block;font:11px Arial,sans-serif;letter-spacing:.08em;color:var(--muted);margin:12px 0 7px}
+input,textarea{width:100%;border:1px solid #ffffff30;background:#ffffff0b;color:var(--cream);border-radius:10px;padding:12px 13px;font:15px Arial,sans-serif;outline:none}
+textarea{min-height:82px;resize:vertical}input:focus,textarea:focus{border-color:var(--gold)}
+.editor .btn{margin-top:15px}
+.hidden{display:none!important}
+.opening{position:fixed;inset:0;background:#061421f5;z-index:5;display:grid;place-items:center;padding:25px;text-align:center;transition:opacity .5s}
+.opening.fade{opacity:0;pointer-events:none}
+.opening .seal{width:120px;height:120px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;margin:0 auto 24px;color:var(--gold);font-size:42px;box-shadow:0 0 50px #f3d28b22}
+.opening h2{font-weight:400;font-size:clamp(30px,7vw,48px);margin:0 0 12px}
+.opening p{color:var(--muted);font:14px Arial,sans-serif;line-height:1.6}
+.footer{text-align:center;color:#9aabb4;font:11px Arial,sans-serif;letter-spacing:.08em;margin-top:22px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--gold);color:#142737;padding:12px 18px;border-radius:30px;font:13px Arial,sans-serif;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.toast.show{opacity:1}
+@media(max-width:480px){.card{border-radius:21px}.actions .btn{width:100%}.editor{padding:18px}}
+</style>
+</head>
+<body>
+<div class="opening" id="opening">
+  <div>
+    <div class="seal">✦</div>
+    <div class="eyebrow">A little wish, just for you</div>
+    <h2>Something beautiful<br><i>is waiting…</i></h2>
+    <p>A new chapter. A fresh beginning.<br>Open your New Year wish.</p>
+    <button class="btn" id="openBtn">Open your wish&nbsp; →</button>
+  </div>
+</div>
+<main class="wrap">
+  <div class="top">✦ &nbsp; A NEW BEGINNING &nbsp; ✦</div>
+  <section class="card">
+    <div class="eyebrow">A wish for the year ahead</div>
+    <h1>Happy <span>New Year</span></h1>
+    <div class="year">2027</div>
+    <div class="rule"></div>
+    <p class="message" id="message">May this year bring you quiet happiness, wonderful surprises, courage for every new beginning, and countless moments worth remembering. Here's to a beautiful 2027!</p>
+    <div class="from">With warm wishes <span class="sender" id="senderDisplay">From someone who cares</span></div>
+    <div class="actions">
+      <button class="btn" id="shareBtn">Share this wish ↗</button>
+      <button class="btn secondary" id="editBtn">Personalise ✎</button>
+    </div>
+  </section>
+  <section class="editor hidden" id="editor">
+    <h2>Make this wish yours</h2>
+    <label for="to">TO</label><input id="to" placeholder="Who is this wish for?">
+    <label for="from">FROM</label><input id="from" placeholder="Your name">
+    <label for="customMessage">YOUR MESSAGE</label><textarea id="customMessage">May this year bring you quiet happiness, wonderful surprises, courage for every new beginning, and countless moments worth remembering. Here's to a beautiful 2027!</textarea>
+    <button class="btn" id="saveBtn">Update my wish</button>
+  </section>
+  <div class="footer">MADE TO SEND A LITTLE HAPPINESS ✦ 2027</div>
+</main>
+<div class="toast" id="toast">Link copied!</div>
+<script>
+const $=id=>document.getElementById(id);
+function showToast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2200)}
+$('openBtn').addEventListener('click',()=>{$('opening').classList.add('fade');setTimeout(()=>$('opening').classList.add('hidden'),550)});
+$('editBtn').addEventListener('click',()=>{$('editor').classList.toggle('hidden');$('editor').scrollIntoView({behavior:'smooth',block:'center'})});
+$('saveBtn').addEventListener('click',()=>{
+ const to=$('to').value.trim(),from=$('from').value.trim(),msg=$('customMessage').value.trim();
+ $('senderDisplay').textContent=from||'From someone who cares';
+ $('message').textContent=msg||'Wishing you a beautiful year ahead!';
+ document.title=to?`A New Year wish for ${to}`:'A New Year Wish for You';
+ $('editor').classList.add('hidden');showToast('Your wish has been updated ✨');
+});
+$('shareBtn').addEventListener('click',async()=>{
+ const text=`Happy New Year 2027! ${$('message').textContent} — ${$('senderDisplay').textContent}`;
+ if(navigator.share){try{await navigator.share({title:'Happy New Year 2027',text,url:location.href})}catch(e){}}
+ else if(navigator.clipboard){try{await navigator.clipboard.writeText(text+' '+location.href);showToast('Wish copied! Share it with someone ✨')}catch(e){showToast('Select and copy the wish text to share.')}}
+ else{showToast('Copy the page address to share this wish.')}
+});
+</script>
+</body>
+</html>
