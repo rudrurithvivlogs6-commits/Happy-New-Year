@@ -19,9 +19,9 @@ h1{font-size:clamp(44px,10vw,82px);font-weight:400;line-height:.98;margin:0;colo
 h1 span{display:block;color:var(--gold);font-style:italic}
 .year{font:300 clamp(28px,6vw,44px) Arial,sans-serif;letter-spacing:.34em;color:#d9e4e7;margin:24px 0 22px}
 .rule{width:74px;height:1px;background:var(--gold);margin:24px auto}
-.recipient{font-size:21px;color:var(--gold);font-style:italic;margin:0 0 12px}
 .message{font-size:clamp(17px,3.4vw,21px);line-height:1.65;color:#e5e8e4;max-width:510px;margin:0 auto;white-space:pre-wrap}
 .from{margin-top:28px;color:var(--muted);font:12px Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+.sender{display:block;color:var(--gold);font:italic 25px Georgia,serif;letter-spacing:0;text-transform:none;margin-top:8px}
 .btn{border:1px solid var(--gold);border-radius:999px;padding:14px 24px;background:var(--gold);color:#142737;font:700 12px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:.2s}
 .btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px #f3d28b44}
 .btn.secondary{background:transparent;color:var(--gold)}
@@ -61,9 +61,8 @@ textarea{min-height:110px;resize:vertical}input:focus,textarea:focus{border-colo
     <h1>Happy <span>New Year</span></h1>
     <div class="year">2027</div>
     <div class="rule"></div>
-    <p class="recipient" id="recipientDisplay"></p>
     <p class="message" id="message">As the first sunrise of 2027 paints the sky, may a beautiful new chapter unfold in your life. May your days be filled with unexpected happiness, your dreams find their wings, and every little moment become a precious memory. Here's to new beginnings, endless possibilities, and a year worth remembering. Wishing you a truly wonderful Happy New Year 2027!</p>
-    <div class="from">A wish made especially for you</div>
+    <div class="from">With warm wishes <span class="sender" id="senderDisplay">From someone who cares</span></div>
     <div class="actions">
       <button class="btn" id="shareBtn">Share your wish ↗</button>
       <button class="btn secondary" id="editBtn">Personalise ✎</button>
@@ -71,7 +70,7 @@ textarea{min-height:110px;resize:vertical}input:focus,textarea:focus{border-colo
   </section>
   <section class="editor hidden" id="editor">
     <h2>Personalise your greeting</h2>
-    <label for="to">TO</label><input id="to" placeholder="Enter the recipient's name">
+    <label for="from">FROM</label><input id="from" placeholder="Enter your name">
     <label for="customMessage">YOUR MESSAGE</label><textarea id="customMessage">As the first sunrise of 2027 paints the sky, may a beautiful new chapter unfold in your life. May your days be filled with unexpected happiness, your dreams find their wings, and every little moment become a precious memory. Here's to new beginnings, endless possibilities, and a year worth remembering. Wishing you a truly wonderful Happy New Year 2027!</textarea>
     <button class="btn" id="saveBtn">Save personalisation</button>
   </section>
@@ -81,7 +80,6 @@ textarea{min-height:110px;resize:vertical}input:focus,textarea:focus{border-colo
 <script>
 const $ = id => document.getElementById(id);
 const DEFAULT_MESSAGE = "As the first sunrise of 2027 paints the sky, may a beautiful new chapter unfold in your life. May your days be filled with unexpected happiness, your dreams find their wings, and every little moment become a precious memory. Here's to new beginnings, endless possibilities, and a year worth remembering. Wishing you a truly wonderful Happy New Year 2027!";
-
 function showToast(message) {
   $('toast').textContent = message;
   $('toast').classList.add('show');
@@ -89,34 +87,28 @@ function showToast(message) {
 }
 function readGreetingFromUrl() {
   const params = new URLSearchParams(window.location.search);
-  return {
-    to: params.get('to') || '',
-    msg: params.get('msg') || DEFAULT_MESSAGE
-  };
+  return {from: params.get('from') || 'From someone who cares', msg: params.get('msg') || DEFAULT_MESSAGE};
 }
-function makeGreetingUrl(to, msg) {
+function makeGreetingUrl(from, msg) {
   const url = new URL(window.location.href);
   url.search = '';
   url.hash = '';
-  url.searchParams.set('to', to);
+  url.searchParams.set('from', from);
   url.searchParams.set('msg', msg);
   return url.href;
 }
-function displayGreeting(to, msg) {
-  $('recipientDisplay').textContent = to ? 'Dear ' + to + ',' : '';
+function displayGreeting(from, msg) {
+  $('senderDisplay').textContent = from || 'From someone who cares';
   $('message').textContent = msg || DEFAULT_MESSAGE;
-  document.title = to ? 'A New Year wish for ' + to + ' ✨' : 'A New Year Wish for You ✨';
+  document.title = 'A New Year Wish for You ✨';
 }
 function currentFormValues() {
-  return {
-    to: $('to').value.trim(),
-    msg: $('customMessage').value.trim() || DEFAULT_MESSAGE
-  };
+  return {from: $('from').value.trim(), msg: $('customMessage').value.trim() || DEFAULT_MESSAGE};
 }
 function saveGreetingToPageUrl(data) {
-  const url = makeGreetingUrl(data.to, data.msg);
+  const url = makeGreetingUrl(data.from, data.msg);
   window.history.replaceState({}, '', url);
-  displayGreeting(data.to, data.msg);
+  displayGreeting(data.from, data.msg);
 }
 $('openBtn').addEventListener('click', () => {
   $('opening').classList.add('fade');
@@ -124,9 +116,7 @@ $('openBtn').addEventListener('click', () => {
 });
 $('editBtn').addEventListener('click', () => {
   $('editor').classList.toggle('hidden');
-  if (!$('editor').classList.contains('hidden')) {
-    $('editor').scrollIntoView({behavior:'smooth', block:'center'});
-  }
+  if (!$('editor').classList.contains('hidden')) $('editor').scrollIntoView({behavior:'smooth', block:'center'});
 });
 $('saveBtn').addEventListener('click', () => {
   const data = currentFormValues();
@@ -135,13 +125,12 @@ $('saveBtn').addEventListener('click', () => {
   showToast('Saved! Now tap Share your wish.');
 });
 $('shareBtn').addEventListener('click', async () => {
-  // Read the fields directly, so sharing works even if Save was not tapped first.
   const data = currentFormValues();
-  const shareUrl = makeGreetingUrl(data.to, data.msg);
+  const shareUrl = makeGreetingUrl(data.from, data.msg);
   saveGreetingToPageUrl(data);
   try {
     if (navigator.share) {
-      await navigator.share({title:'A New Year wish for you ✨', text:'A little New Year wish for you ✨', url:shareUrl});
+      await navigator.share({title:'A New Year wish for you ✨', text:'A New Year wish for you ✨', url:shareUrl});
     } else if (navigator.clipboard && window.isSecureContext) {
       await navigator.clipboard.writeText(shareUrl);
       showToast('Personalised link copied. Paste it into WhatsApp!');
@@ -149,15 +138,13 @@ $('shareBtn').addEventListener('click', async () => {
       window.prompt('Copy this personalised webpage link:', shareUrl);
     }
   } catch (error) {
-    if (error.name !== 'AbortError') {
-      window.prompt('Copy this personalised webpage link:', shareUrl);
-    }
+    if (error.name !== 'AbortError') window.prompt('Copy this personalised webpage link:', shareUrl);
   }
 });
 const initial = readGreetingFromUrl();
-$('to').value = initial.to;
+$('from').value = initial.from === 'From someone who cares' ? '' : initial.from;
 $('customMessage').value = initial.msg;
-displayGreeting(initial.to, initial.msg);
+displayGreeting(initial.from, initial.msg);
 </script>
 </body>
 </html>
