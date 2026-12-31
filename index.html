@@ -19,15 +19,14 @@ h1{font-size:clamp(44px,10vw,82px);font-weight:400;line-height:.98;margin:0;colo
 h1 span{display:block;color:var(--gold);font-style:italic}
 .year{font:300 clamp(28px,6vw,44px) Arial,sans-serif;letter-spacing:.34em;color:#d9e4e7;margin:24px 0 22px}
 .rule{width:74px;height:1px;background:var(--gold);margin:24px auto}
-.recipient{font-size:20px;color:var(--gold);font-style:italic;margin:0 0 12px}
+.recipient{font-size:21px;color:var(--gold);font-style:italic;margin:0 0 12px}
 .message{font-size:clamp(17px,3.4vw,21px);line-height:1.65;color:#e5e8e4;max-width:510px;margin:0 auto;white-space:pre-wrap}
 .from{margin-top:28px;color:var(--muted);font:12px Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase}
-.sender{display:block;color:var(--gold);font:italic 25px Georgia,serif;letter-spacing:0;text-transform:none;margin-top:8px}
 .btn{border:1px solid var(--gold);border-radius:999px;padding:14px 24px;background:var(--gold);color:#142737;font:700 12px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:.2s}
 .btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px #f3d28b44}
 .btn.secondary{background:transparent;color:var(--gold)}
 .actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:30px}
-.editor{margin:20px auto 0;padding:22px;border:1px solid #ffffff20;border-radius:20px;background:#061421cc;text-align:left}
+.editor{margin:20px auto 0;padding:22px;border:1px solid #ffffff20;border-radius:20px;background:#061421eF;text-align:left}
 .editor h2{font:600 12px Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:0 0 16px}
 label{display:block;font:11px Arial,sans-serif;letter-spacing:.08em;color:var(--muted);margin:12px 0 7px}
 input,textarea{width:100%;border:1px solid #ffffff30;background:#ffffff0b;color:var(--cream);border-radius:10px;padding:12px 13px;font:15px Arial,sans-serif;outline:none}
@@ -64,58 +63,101 @@ textarea{min-height:110px;resize:vertical}input:focus,textarea:focus{border-colo
     <div class="rule"></div>
     <p class="recipient" id="recipientDisplay"></p>
     <p class="message" id="message">As the first sunrise of 2027 paints the sky, may a beautiful new chapter unfold in your life. May your days be filled with unexpected happiness, your dreams find their wings, and every little moment become a precious memory. Here's to new beginnings, endless possibilities, and a year worth remembering. Wishing you a truly wonderful Happy New Year 2027!</p>
-    <div class="from">With warm wishes <span class="sender" id="senderDisplay">From someone who cares</span></div>
+    <div class="from">A wish made especially for you</div>
     <div class="actions">
-      <button class="btn" id="shareBtn">Share your link ↗</button>
+      <button class="btn" id="shareBtn">Share your wish ↗</button>
       <button class="btn secondary" id="editBtn">Personalise ✎</button>
     </div>
   </section>
   <section class="editor hidden" id="editor">
     <h2>Personalise your greeting</h2>
-    <label for="to">RECIPIENT'S NAME</label><input id="to" placeholder="e.g. Alex">
-    <label for="from">YOUR NAME</label><input id="from" placeholder="e.g. From Sam">
+    <label for="to">TO</label><input id="to" placeholder="Enter the recipient's name">
     <label for="customMessage">YOUR MESSAGE</label><textarea id="customMessage">As the first sunrise of 2027 paints the sky, may a beautiful new chapter unfold in your life. May your days be filled with unexpected happiness, your dreams find their wings, and every little moment become a precious memory. Here's to new beginnings, endless possibilities, and a year worth remembering. Wishing you a truly wonderful Happy New Year 2027!</textarea>
-    <button class="btn" id="saveBtn">Save personal greeting</button>
+    <button class="btn" id="saveBtn">Save personalisation</button>
   </section>
   <div class="footer">MADE TO SEND A LITTLE HAPPINESS ✦ 2027</div>
 </main>
 <div class="toast" id="toast" role="status">Your personal link is ready!</div>
 <script>
-const $=id=>document.getElementById(id);
-const defaultMessage="As the first sunrise of 2027 paints the sky, may a beautiful new chapter unfold in your life. May your days be filled with unexpected happiness, your dreams find their wings, and every little moment become a precious memory. Here's to new beginnings, endless possibilities, and a year worth remembering. Wishing you a truly wonderful Happy New Year 2027!";
-function showToast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2500)}
-function getParams(){const p=new URLSearchParams(location.search);return{to:p.get('to')||'',from:p.get('from')||'',msg:p.get('msg')||defaultMessage}}
-function render(data){
- $('recipientDisplay').textContent=data.to?`Dear ${data.to},`:'';
- $('senderDisplay').textContent=data.from||'From someone who cares';
- $('message').textContent=data.msg||defaultMessage;
- $('to').value=data.to;$('from').value=data.from;$('customMessage').value=data.msg||defaultMessage;
- document.title=data.to?`A New Year wish for ${data.to} ✨`:'A New Year Wish for You ✨';
+const $ = id => document.getElementById(id);
+const DEFAULT_MESSAGE = "As the first sunrise of 2027 paints the sky, may a beautiful new chapter unfold in your life. May your days be filled with unexpected happiness, your dreams find their wings, and every little moment become a precious memory. Here's to new beginnings, endless possibilities, and a year worth remembering. Wishing you a truly wonderful Happy New Year 2027!";
+
+function showToast(message) {
+  $('toast').textContent = message;
+  $('toast').classList.add('show');
+  window.setTimeout(() => $('toast').classList.remove('show'), 2600);
 }
-function personalUrl(data){
- const url=new URL(location.href);
- url.search='';url.searchParams.set('to',data.to);url.searchParams.set('from',data.from);url.searchParams.set('msg',data.msg);
- return url.toString();
+function readGreetingFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  return {
+    to: params.get('to') || '',
+    msg: params.get('msg') || DEFAULT_MESSAGE
+  };
 }
-$('openBtn').addEventListener('click',()=>{$('opening').classList.add('fade');setTimeout(()=>$('opening').classList.add('hidden'),550)});
-$('editBtn').addEventListener('click',()=>{$('editor').classList.toggle('hidden');$('editor').scrollIntoView({behavior:'smooth',block:'center'})});
-$('saveBtn').addEventListener('click',()=>{
- const data={to:$('to').value.trim(),from:$('from').value.trim(),msg:$('customMessage').value.trim()||defaultMessage};
- render(data);
- history.replaceState({},'',personalUrl(data));
- $('editor').classList.add('hidden');showToast('Personal greeting saved! Now share your link.');
+function makeGreetingUrl(to, msg) {
+  const url = new URL(window.location.href);
+  url.search = '';
+  url.hash = '';
+  url.searchParams.set('to', to);
+  url.searchParams.set('msg', msg);
+  return url.href;
+}
+function displayGreeting(to, msg) {
+  $('recipientDisplay').textContent = to ? 'Dear ' + to + ',' : '';
+  $('message').textContent = msg || DEFAULT_MESSAGE;
+  document.title = to ? 'A New Year wish for ' + to + ' ✨' : 'A New Year Wish for You ✨';
+}
+function currentFormValues() {
+  return {
+    to: $('to').value.trim(),
+    msg: $('customMessage').value.trim() || DEFAULT_MESSAGE
+  };
+}
+function saveGreetingToPageUrl(data) {
+  const url = makeGreetingUrl(data.to, data.msg);
+  window.history.replaceState({}, '', url);
+  displayGreeting(data.to, data.msg);
+}
+$('openBtn').addEventListener('click', () => {
+  $('opening').classList.add('fade');
+  window.setTimeout(() => $('opening').classList.add('hidden'), 550);
 });
-$('shareBtn').addEventListener('click',async()=>{
- const data={to:$('to').value.trim(),from:$('from').value.trim(),msg:$('customMessage').value.trim()||defaultMessage};
- // Share ONLY the personalised URL; the wish itself stays on the webpage.
- const url=personalUrl(data);
- try{
-   if(navigator.share){await navigator.share({title:'A New Year wish for you ✨',url});}
-   else if(navigator.clipboard){await navigator.clipboard.writeText(url);showToast('Personalised link copied! Share it ✨');}
-   else{window.prompt('Copy your personalised link:',url);}
- }catch(err){if(err.name!=='AbortError')showToast('Could not share automatically. Please copy the link from the address bar.');}
+$('editBtn').addEventListener('click', () => {
+  $('editor').classList.toggle('hidden');
+  if (!$('editor').classList.contains('hidden')) {
+    $('editor').scrollIntoView({behavior:'smooth', block:'center'});
+  }
 });
-render(getParams());
+$('saveBtn').addEventListener('click', () => {
+  const data = currentFormValues();
+  saveGreetingToPageUrl(data);
+  $('editor').classList.add('hidden');
+  showToast('Saved! Now tap Share your wish.');
+});
+$('shareBtn').addEventListener('click', async () => {
+  // Read the fields directly, so sharing works even if Save was not tapped first.
+  const data = currentFormValues();
+  const shareUrl = makeGreetingUrl(data.to, data.msg);
+  saveGreetingToPageUrl(data);
+  try {
+    if (navigator.share) {
+      await navigator.share({title:'A New Year wish for you ✨', text:'A little New Year wish for you ✨', url:shareUrl});
+    } else if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(shareUrl);
+      showToast('Personalised link copied. Paste it into WhatsApp!');
+    } else {
+      window.prompt('Copy this personalised webpage link:', shareUrl);
+    }
+  } catch (error) {
+    if (error.name !== 'AbortError') {
+      window.prompt('Copy this personalised webpage link:', shareUrl);
+    }
+  }
+});
+const initial = readGreetingFromUrl();
+$('to').value = initial.to;
+$('customMessage').value = initial.msg;
+displayGreeting(initial.to, initial.msg);
 </script>
 </body>
 </html>
